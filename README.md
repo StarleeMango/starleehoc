@@ -5,6 +5,7 @@ Starlee's personal site: a pixel bird whose stats follow his week, field notes, 
 ## Files
 - `index.html` – the home page
 - `content.js` – stats, field notes, level and links. Edit this to update the page.
+- `images/` – the bird sprite and background scene. See images/README.md to redraw them.
 - `admin.html` – private page for connecting Spotify and removing notes (starleehoc.com/admin.html)
 - `api/` – server routes for notes, cheers and Spotify
 - `vercel.json` – a once-a-day job that saves recent Spotify plays
