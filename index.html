@@ -1,342 +1,202 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Wild Starlee</title>
-<meta name="description" content="Starlee Hoc's corner of the internet: a pixel bird that levels up with his week, field notes and what he's listening to.">
-<meta property="og:title" content="A wild Starlee appeared">
-<meta property="og:description" content="A pixel bird that levels up with Starlee's week, plus field notes and top songs.">
-<meta property="og:url" content="https://starleehoc.com">
-<meta name="theme-color" content="#1d2038">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Starlee field log</title>
+<meta name="description" content="Starlee Hoc's field log: a pixel bird whose stats follow his week, plus music, health, outings, making and writing.">
+<meta name="claude:search" content="A personal site designed as a pixel-art handheld field guide. Visitors tap the closed device's blinking light to open it, then see an entry for a pixel bird with weekly life stats, top songs, and sections for health, habits, outings, making, writing and music. Retro handheld game style with grid paper screens.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=DotGothic16&family=Pixelify+Sans:wght@500;700&display=swap">
 <style>
-html { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
-body { margin: 0; }
-img { max-width: 100%; }
-[hidden] { display: none !important; }
-/* Layout: a handheld with two stacked screens. The top screen is the battle scene, the bottom screen holds his week, his log and his songs. */
-:root {
-  color-scheme: dark;
-  --shell: #1d2038;
-  --shell-edge: #33375c;
-  --screen: #f3f0dc;
-  --screen-2: #e4e2c8;
-  --ink: #23264a;
-  --ink-soft: #565a7c;
-  --teal: #1f9c94;
-  --coral: #e8505b;
-  --sun: #f7c548;
-  --page-fg: #dfe2f5;
-  --page-soft: #a5aace;
-  --good: #1f8a5b;
-  --low: #c8413c;
-  --display: "Pixelify Sans", "Courier New", monospace;
-  --data: "DotGothic16", "Courier New", monospace;
-  --body: "Atkinson Hyperlegible", system-ui, sans-serif;
-}
-* { box-sizing: border-box; }
-body {
-  background: var(--shell);
-  color: var(--page-fg);
-  font-family: var(--body);
-  font-size: 16px;
-  line-height: 1.5;
-  padding-block: 24px 48px;
-  padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
-}
-.wrap { max-width: 900px; margin-inline: auto; display: grid; gap: 20px; }
-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 24px; }
-h1 { font: 700 2.25rem/1.1 var(--display); margin: 0; letter-spacing: .01em; }
-h1 span { color: var(--sun); }
-header nav { display: flex; gap: 16px; font-family: var(--data); }
-a { color: inherit; }
-a:focus-visible, button:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
-.notice { margin: 0; font-family: var(--data); font-size: .9rem; color: var(--page-soft); }
-
-.top { position: relative; border: 6px solid var(--shell-edge); background: #2a2b55; line-height: 0; }
-canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; cursor: pointer; }
-.status {
-  position: absolute; top: 14px; right: 14px; width: min(290px, 42%);
-  background: var(--screen); color: var(--ink); border: 3px solid var(--ink);
-  box-shadow: 4px 4px 0 var(--ink); padding: 8px 12px; line-height: 1.3;
-}
-.status-top { display: flex; justify-content: space-between; gap: 8px; font: 700 1.15rem var(--display); }
-.hp { display: grid; grid-template-columns: auto 1fr; gap: 6px; align-items: center; font: .8rem var(--data); margin-top: 4px; }
-.track { height: 8px; background: var(--screen-2); border: 2px solid var(--ink); }
-.fill { display: block; height: 100%; background: var(--teal); }
-.xp .fill { background: var(--sun); }
-.chip { display: inline-block; margin-top: 6px; padding: 0 6px; background: var(--coral); color: #fff; font: .8rem var(--data); }
-.dialog {
-  background: var(--screen); color: var(--ink); border-top: 6px solid var(--shell-edge);
-  padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px;
-  font: 1.05rem/1.4 var(--data); min-height: 74px;
-}
-.dialog p { margin: 0; min-width: 0; }
-.cheer {
-  flex: none; font: 700 1rem var(--display); color: var(--ink); background: var(--sun);
-  border: 3px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); padding: 6px 12px; cursor: pointer;
-}
-.cheer:active { transform: translate(3px, 3px); box-shadow: none; }
-
-.bottom { background: var(--screen); color: var(--ink); border: 6px solid var(--shell-edge); display: grid; grid-template-columns: 1.15fr 1fr; }
-section { padding: 20px; min-width: 0; }
-.stats { grid-row: span 2; border-right: 3px solid var(--ink); }
-.log { border-bottom: 3px solid var(--ink); }
-.full { grid-column: 1 / -1; border-top: 3px solid var(--ink); }
-h2 { font: 700 1.4rem/1.2 var(--display); margin: 0; }
-.sub { margin: 2px 0 14px; color: var(--ink-soft); font-size: .92rem; }
-
-.stat { border-bottom: 2px dotted var(--ink-soft); }
-.stat button {
-  width: 100%; background: none; border: 0; color: inherit; cursor: pointer; text-align: left;
-  display: grid; grid-template-columns: 74px 1fr 32px 44px; gap: 8px; align-items: center; padding: 9px 2px;
-  font: 1rem var(--data); font-variant-numeric: tabular-nums;
-}
-.stat button:hover { background: var(--screen-2); }
-.stat .name { font-family: var(--display); font-weight: 700; }
-.stat .num { text-align: right; }
-.delta { text-align: right; font-size: .85rem; }
-.up { color: var(--good); } .down { color: var(--low); }
-.more { padding: 0 2px 12px; font-size: .95rem; }
-.more strong { font-family: var(--data); font-weight: 400; font-size: 1.1rem; display: block; }
-.more p { margin: 2px 0 0; color: var(--ink-soft); }
-
-ol, ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-.entry { display: grid; grid-template-columns: 1fr auto; gap: 0 10px; }
-.entry b { font-size: 1rem; }
-.entry time, .entry .tag { font: .82rem var(--data); color: var(--ink-soft); }
-.entry .xpgain { font: .9rem var(--data); color: var(--teal); text-align: right; }
-.entry p { grid-column: 1 / -1; margin: 0; font-size: .95rem; }
-
-.playing { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; font-family: var(--data); }
-.eq { display: flex; gap: 2px; align-items: flex-end; height: 16px; flex: none; }
-.eq i { width: 4px; height: 100%; background: var(--coral); animation: eq 1s steps(4) infinite; transform-origin: bottom; }
-.eq i:nth-child(2) { animation-delay: -.3s; } .eq i:nth-child(3) { animation-delay: -.6s; }
-@keyframes eq { 0%,100% { transform: scaleY(.3); } 50% { transform: scaleY(1); } }
-.songs { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
-.song { display: grid; grid-template-columns: 30px 1fr auto; gap: 8px; align-items: baseline; }
-.song .rank { font: 700 1.3rem var(--display); }
-.song span { display: block; }
-.song .artist { color: var(--ink-soft); font-size: .92rem; }
-.song .move { font: .85rem var(--data); }
-
-.noteform { display: grid; gap: 6px; max-width: 560px; justify-items: start; margin-bottom: 18px; }
-.noteform label { font: .9rem var(--data); }
-.noteform input, .noteform textarea {
-  width: 100%; font: 1rem var(--body); color: var(--ink); background: #fffdf0; border: 3px solid var(--ink); padding: 8px; border-radius: 0;
-}
-.noteform .cheer { margin-top: 6px; }
-.noteform .cheer:disabled { opacity: .55; cursor: default; }
-.formmsg { margin: 0; min-height: 1.5em; font-size: .92rem; color: var(--ink-soft); }
-.notes { gap: 10px; }
-.note { border-left: 4px solid var(--teal); padding-left: 10px; min-width: 0; }
-.note b { display: inline; }
-.note time { font: .82rem var(--data); color: var(--ink-soft); margin-left: 8px; }
-.note p { margin: 0; overflow-wrap: anywhere; }
-.note button { background: none; border: 0; padding: 0; color: var(--low); cursor: pointer; font: .82rem var(--data); text-decoration: underline; margin-left: 8px; }
-.empty { color: var(--ink-soft); }
-
-.eq.off i { animation: none; transform: scaleY(.25); opacity: .5; }
-.song { grid-template-columns: 30px 40px 1fr auto; }
-.song img { width: 40px; height: 40px; display: block; border: 2px solid var(--ink); }
-.song a { color: inherit; text-decoration: none; }
-.song a:hover { text-decoration: underline; }
-.playing a { color: inherit; }
-.trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
-.notes .note:first-child { animation: none; }
-
-@media (max-width: 680px) {
-  .status { position: static; width: auto; box-shadow: none; border-width: 3px 0 0; }
-  .bottom { grid-template-columns: 1fr; }
-  .stats { border-right: 0; border-bottom: 3px solid var(--ink); }
-  .log { border-bottom: 0; }
-}
-@media (prefers-reduced-motion: reduce) { .eq i { animation: none; transform: scaleY(.7); } }
+/* Plan: an original teal handheld with sun-yellow trim and a pixel star emblem. Closed: one cover with a blinking "new entry" light. Open: two grid-paper pages (entry | details). */
+:root{color-scheme:dark;--bg:#14172b;--shell:#1b6f6a;--shell-d:#0f4a47;--shell-l:#2a9a92;--trim:#f7c548;--paper:#f4f1e1;--grid:#dcd8c2;--ink:#23264a;--soft:#5d6080;--coral:#e8505b;--good:#1f8a5b;--low:#c8413c;
+--px:"Pixelify Sans","Courier New",monospace;--dot:"DotGothic16","Courier New",monospace;--body:"Atkinson Hyperlegible",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg) radial-gradient(circle at 50% 0,#252a4a,var(--bg) 70%);color:var(--paper);font:16px/1.5 var(--body);overflow-x:clip;padding:24px max(16px,env(safe-area-inset-left)) 48px max(16px,env(safe-area-inset-right))}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--trim);outline-offset:3px}
+.grid{background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:20px 20px;color:var(--ink)}
+.sample{font:13px var(--dot);color:#a9adcf;text-align:center;margin:12px 0 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
-<div class="wrap">
-  <header>
-    <h1>A wild <span>Starlee</span> appeared</h1>
-    <nav aria-label="Elsewhere" id="links"></nav>
-  </header>
-  <p class="notice" id="notice" hidden></p>
+<style>
+.stage{max-width:1120px;margin:0 auto;perspective:1800px}
+.closed{display:grid;place-items:center;min-height:min(84vh,760px)}
+.cover{position:relative;width:min(400px,92vw);aspect-ratio:3/4;border:0;padding:0;border-radius:18px 28px 28px 18px;background:linear-gradient(135deg,var(--shell-l),var(--shell) 40%,var(--shell-d));box-shadow:inset 0 0 0 4px #0b3a38,inset 14px 0 0 #0b3a38,0 30px 60px #0008;transform-origin:left center;transition:transform .9s cubic-bezier(.6,0,.3,1),opacity .9s}
+.cover::before{content:"";position:absolute;left:14px;top:0;bottom:0;width:10px;background:repeating-linear-gradient(#0b3a38 0 18px,#145e5a 18px 22px)}
+.cover .emb{position:absolute;left:28%;top:22%;width:44%;height:auto;image-rendering:pixelated;filter:drop-shadow(4px 4px 0 #0b3a38)}
+.cover .label{position:absolute;left:0;right:0;bottom:18%;text-align:center;font:700 28px var(--px);color:var(--trim);letter-spacing:.02em;text-shadow:3px 3px 0 #0b3a38}
+.cover .hint{position:absolute;left:0;right:0;bottom:9%;text-align:center;font:15px var(--dot);color:#d7f3ee}
+.light{position:absolute;top:22px;right:26px;display:flex;gap:10px;align-items:center;font:13px var(--dot);color:#d7f3ee}
+.light i{width:22px;height:22px;border-radius:50%;background:var(--trim);box-shadow:0 0 0 3px #0b3a38,0 0 18px var(--trim);animation:blink 1.1s steps(2) infinite}
+@keyframes blink{50%{background:#7a5c14;box-shadow:0 0 0 3px #0b3a38}}
+.cover:hover{transform:rotateY(-8deg)}
+.stage.opening .cover{transform:rotateY(-105deg);opacity:0}
+</style>
 
-  <div class="top">
-    <canvas id="scene" width="320" height="136" role="img" aria-label="A round teal pixel bird wearing yellow headphones, bobbing on a grassy hill above San Francisco at dusk"></canvas>
-    <div class="status">
-      <div class="status-top"><span>STARLEE</span><span id="level"></span></div>
-      <div class="hp"><span>HP</span><span class="track"><span class="fill" id="hpFill"></span></span></div>
-      <div class="hp xp"><span>XP</span><span class="track"><span class="fill" id="xpFill"></span></span></div>
-      <span class="chip" id="status"></span>
-    </div>
-    <div class="dialog">
-      <p id="dialog" aria-live="polite"></p>
-      <button class="cheer" id="cheer" type="button">Cheer</button>
-    </div>
+<div class="stage" id="stage">
+  <div class="closed" id="closed">
+    <button class="cover" id="cover" type="button" aria-label="Open the field log">
+      <span class="light"><i></i>1 new entry</span>
+      <canvas class="emb" id="emblem" width="16" height="16" aria-hidden="true"></canvas>
+      <span class="label">FIELD LOG</span>
+      <span class="hint">Tap to open</span>
+    </button>
   </div>
 
-  <div class="bottom">
-    <section class="stats">
-      <h2>This week's stats</h2>
-      <p class="sub"><span id="weekLabel"></span>. Scored against his own usual week. HP, ATK, DEF and SPEED come from health data. SP. ATK and SP. DEF come from his field notes. Tap a stat for the details.</p>
-      <div id="stats"></div>
+<style>
+.device{display:none;grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr);background:var(--shell);border-radius:22px;padding:18px;box-shadow:inset 0 0 0 4px #0b3a38,0 30px 60px #0008;animation:unfold .7s ease-out both}
+.stage.open .closed{display:none}.stage.open .device{display:grid}
+@keyframes unfold{from{opacity:0;transform:scale(.94) rotateX(6deg)}to{opacity:1;transform:none}}
+.hinge{background:repeating-linear-gradient(#0b3a38 0 18px,#145e5a 18px 22px);margin:20px 4px;border-radius:6px}
+.page{border-radius:10px;box-shadow:inset 0 0 0 3px var(--ink);padding:18px;display:flex;flex-direction:column;gap:14px;min-height:600px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--ink);color:var(--paper);margin:-18px -18px 0;padding:8px 14px;border-radius:10px 10px 0 0;font:15px var(--dot)}
+.bar b{font:700 15px var(--px);color:var(--trim)}
+@media(max-width:860px){.device{grid-template-columns:minmax(0,1fr);gap:14px;padding:12px}.hinge{display:none}.page{min-height:0}}
+</style>
+
+  <div class="device" id="device">
+
+<style>
+.idcard{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start}
+.window{position:relative;width:min(220px,42vw);aspect-ratio:1;border:3px solid var(--ink);border-radius:8px;background:#e9f4ef;background-image:linear-gradient(#cfe5dc 1px,transparent 1px),linear-gradient(90deg,#cfe5dc 1px,transparent 1px);background-size:11px 11px;overflow:hidden;cursor:pointer}
+.window canvas{width:100%;height:100%;image-rendering:pixelated;display:block}
+.window .tip{position:absolute;left:6px;bottom:6px;font:12px var(--dot);color:var(--soft);background:#fff9;padding:0 4px}
+.name{display:grid;gap:6px}
+.name .no{font:15px var(--dot);color:var(--soft)}
+.name h1{margin:0;font:700 clamp(32px,5vw,44px)/1.05 var(--px);color:var(--ink)}
+.name .kind{font:16px var(--dot);color:var(--soft)}
+.types{display:flex;flex-wrap:wrap;gap:6px}
+.types span{font:13px var(--dot);padding:2px 10px;border:2px solid var(--ink);border-radius:20px;background:var(--trim)}
+.types span+span{background:#bfe3dc}
+.links{display:flex;flex-wrap:wrap;gap:6px 14px;font:15px var(--dot)}
+.links a{color:var(--ink)}
+.field{display:grid;grid-template-columns:auto minmax(0,1fr);border:3px solid var(--ink);border-radius:8px;background:var(--paper)}
+.field div{padding:8px 12px;font:15px var(--dot)}
+.field div:nth-child(odd){color:var(--soft);border-right:2px dotted var(--soft)}
+.field div:nth-child(n+3){border-top:2px dotted var(--soft)}
+.field strong{font:700 16px var(--body)}
+.desc{border:3px solid var(--ink);border-radius:8px;background:var(--paper);padding:12px 14px;text-align:left;display:grid;gap:6px;box-shadow:4px 4px 0 var(--ink)}
+.desc p{margin:0;font-size:17px}
+.desc span{font:14px var(--dot);color:var(--shell-d)}
+.desc:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--ink)}
+.latest{border:3px solid var(--ink);border-radius:8px;background:var(--paper);padding:10px 14px}
+.latest h3{margin:0 0 6px;font:700 16px var(--px)}
+.latest ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.latest a{color:var(--ink);font-size:15px}
+.latest small{font:13px var(--dot);color:var(--soft);margin-right:6px}
+.status{font:13px var(--dot);color:#fff;background:var(--coral);padding:1px 8px;justify-self:start}
+@media(max-width:520px){.idcard{grid-template-columns:minmax(0,1fr)}.window{width:100%;max-width:280px}}
+</style>
+
+    <section class="page grid" aria-label="Entry">
+      <div class="bar"><b>ENTRY</b><span id="weekLabel"></span></div>
+      <div class="idcard">
+        <div class="window" id="window" role="button" tabindex="0" aria-label="Starlee the bird. Click to cheer.">
+          <canvas id="sprite" width="96" height="96"></canvas>
+          <span class="tip">click me</span>
+        </div>
+        <div class="name">
+          <span class="no" id="no"></span>
+          <h1 id="nm"></h1>
+          <span class="kind" id="kind"></span>
+          <div class="types" id="types"></div>
+          <span class="status" id="status"></span>
+          <nav class="links" id="links" aria-label="Elsewhere"></nav>
+        </div>
+      </div>
+      <div class="field" id="field"></div>
+      <button class="desc" id="descBtn" type="button">
+        <p id="summary"></p>
+        <span>Read the full week →</span>
+      </button>
+      <p class="sample" style="color:var(--soft);margin:0" id="cheerLine"></p>
+      <div class="latest"><h3>Latest</h3><ul id="latest"></ul></div>
     </section>
-    <section class="log">
-      <h2>Field notes</h2>
-      <p class="sub">Things that earned XP.</p>
-      <ol id="log"></ol>
-    </section>
-    <section>
-      <h2>Level</h2>
-      <p class="sub">Levels only go up. Stats can drop any week.</p>
-      <p style="margin:0" id="levelNote"></p>
-      <p style="margin:6px 0 0" id="cheerTotal"></p>
-    </section>
-    <section class="full">
-      <h2>On repeat</h2>
-      <p class="sub">Most played on Spotify in the past 7 days.</p>
-      <div class="playing"><span class="eq off" aria-hidden="true"><i></i><i></i><i></i></span><span id="playing">Checking Spotify…</span></div>
-      <ol class="songs" id="songs"><li class="empty">Loading songs…</li></ol>
-    </section>
-    <section class="full">
-      <h2>Leave a note</h2>
-      <p class="sub">Notes are public. Say hi, recommend a song or leave a chicken stock tip.</p>
-      <form id="noteForm" class="noteform">
-        <label for="noteName">Your name (optional)</label>
-        <input id="noteName" maxlength="40" autocomplete="name">
-        <label for="noteText">Your note</label>
-        <textarea id="noteText" rows="3" maxlength="280" required></textarea>
-        <div class="trap" aria-hidden="true"><label for="noteWebsite">Leave this empty</label><input id="noteWebsite" tabindex="-1" autocomplete="off"></div>
-        <button class="cheer" id="noteSend" type="submit">Post note</button>
-        <p class="formmsg" id="noteMsg" role="status"></p>
-      </form>
-      <ul class="notes" id="notes"><li class="empty">Loading notes…</li></ul>
+
+    <div class="hinge" aria-hidden="true"></div>
+
+<style>
+.stats{display:grid;gap:8px}
+.stat{position:relative;display:grid;grid-template-columns:4.2em 6.2em minmax(0,1fr) 2.4em 1.2em;gap:10px;align-items:center;padding:10px 12px;border:3px solid var(--ink);border-radius:8px;background:var(--paper);text-align:left}
+.stat:hover,.stat:focus-visible{background:#fffbe9;transform:translateX(3px)}
+.stat .code{font:700 14px var(--px);color:var(--paper);background:var(--c);padding:2px 6px;border-radius:4px;text-align:center}
+.stat .lbl{font:700 16px var(--body)}
+.stat .track{height:12px;border:2px solid var(--ink);border-radius:6px;background:#e2dfcc;overflow:hidden}
+.stat .fill{display:block;height:100%;width:0;background:var(--c);transition:width 1s .3s ease-out}
+.stat .num{font:16px var(--dot);text-align:right;font-variant-numeric:tabular-nums}
+.stat .go{font:16px var(--px)}
+.stat .hov{position:absolute;left:12px;right:12px;bottom:calc(100% + 6px);background:var(--ink);color:var(--paper);font:14px/1.4 var(--body);padding:8px 10px;border-radius:6px;opacity:0;pointer-events:none;transition:opacity .15s;z-index:2}
+.stat:hover .hov,.stat:focus-visible .hov{opacity:1}
+.right h2{margin:0;font:700 26px/1.1 var(--px);color:var(--ink)}
+.right .sub{margin:0;color:var(--soft);font-size:15px}
+.guest{margin-top:auto;display:flex;justify-content:flex-end}
+.guest button{font:700 15px var(--px);background:var(--trim);color:var(--ink);border:3px solid var(--ink);border-radius:8px;padding:8px 14px;box-shadow:3px 3px 0 var(--ink)}
+@media(max-width:520px){.stat{grid-template-columns:3.6em minmax(0,1fr) 2.2em;}.stat .track{grid-column:1/-1;grid-row:2}.stat .go{display:none}}
+</style>
+
+    <section class="page grid right" aria-label="Stats and details">
+      <div class="bar"><b id="rightTitle">STATS</b><span>tap a stat to open it</span></div>
+      <div id="home" class="stats-wrap" style="display:grid;gap:12px">
+        <h2>This week's stats</h2>
+        <p class="sub">Each stat is a part of my life, scored 0–100 against my own usual week.</p>
+        <div class="stats" id="stats"></div>
+        <div class="guest"><button type="button" id="guestBtn">Guestbook</button></div>
+      </div>
+      <div id="detail" hidden></div>
     </section>
   </div>
+  <p class="sample" id="sampleNote" hidden></p>
 </div>
+
+<style>
+.detail{display:grid;gap:14px;animation:slide .35s ease-out}
+@keyframes slide{from{opacity:0;transform:translateX(16px)}}
+.back{justify-self:start;font:15px var(--dot);background:none;border:0;color:var(--shell-d);padding:4px 0}
+.detail h2{margin:0;font:700 30px/1.05 var(--px);color:var(--ink);display:flex;gap:10px;align-items:center}
+.detail h2 em{font:700 14px var(--px);font-style:normal;color:var(--paper);background:var(--c);padding:3px 7px;border-radius:4px}
+.detail .lead{margin:0;font-size:17px}
+.card{border:3px solid var(--ink);border-radius:8px;background:var(--paper);padding:12px 14px}
+.card h3{margin:0 0 6px;font:700 17px var(--px)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:7px 4px;border-bottom:2px dotted #c9c5ae;text-align:left}
+th{font:13px var(--dot);color:var(--soft);font-weight:400}
+td.n{font-variant-numeric:tabular-nums;text-align:right}th.n{text-align:right}
+.up{color:var(--good)}.down{color:var(--low)}
+.habits{display:grid;grid-template-columns:minmax(0,1fr) repeat(7,26px) 3.2em;gap:6px;align-items:center;font-size:15px}
+.habits .d{font:12px var(--dot);color:var(--soft);text-align:center}
+.habits i{width:26px;height:26px;border:2px solid var(--ink);border-radius:4px;background:#e2dfcc}
+.habits i.y{background:var(--c)}
+.habits .st{font:13px var(--dot);text-align:right}
+@media(max-width:520px){.habits{grid-template-columns:minmax(0,1fr) repeat(7,18px) 2.4em;gap:4px;font-size:14px}.habits i{width:18px;height:18px}}
+.tl{display:grid;gap:12px}
+.tl article{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px}
+.ph{aspect-ratio:1;border:3px solid var(--ink);border-radius:6px;display:grid;place-items:end start;padding:4px;font:11px var(--dot);color:#fff}
+.tl h3{margin:0;font:700 16px var(--body)}.tl time{font:13px var(--dot);color:var(--soft)}.tl p{margin:2px 0 0;font-size:15px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.gal figure{margin:0}.gal figcaption{font-size:14px;margin-top:4px}
+.songs{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.songs li{display:grid;grid-template-columns:1.6em minmax(0,1fr) auto;gap:10px;align-items:baseline}
+.songs .r{font:700 18px var(--px)}.songs small{display:block;color:var(--soft);font-size:14px}
+.posts{display:grid;gap:10px}.posts a{color:var(--ink);font-weight:700}
+.notes{display:grid;gap:8px}.notes p{margin:0;border-left:4px solid var(--shell);padding-left:10px}
+.notes b{font-size:14px}
+.empty{color:var(--soft);font-size:15px;margin:0}
+.trap{position:absolute;left:-9999px}
+.ph img{width:100%;height:100%;object-fit:cover;border-radius:3px}
+label{font:14px var(--dot)}input,textarea{width:100%;font:16px var(--body);border:3px solid var(--ink);border-radius:6px;padding:8px;background:#fffdf3;color:var(--ink)}
+.btn{font:700 15px var(--px);background:var(--trim);color:var(--ink);border:3px solid var(--ink);border-radius:8px;padding:8px 14px;justify-self:start}
+</style>
 
 <script src="/content.js"></script>
 <script>
-const DATA = window.SITE;
-
-const $ = id => document.getElementById(id);
-const level = Math.floor(DATA.totalXp / 100) + 1;
-const hp = DATA.stats[0].value;
-const drowsy = DATA.week.sleepHours < 7;
-$("weekLabel").textContent = DATA.week.label;
-
-$("level").textContent = "Lv " + level;
-$("hpFill").style.width = hp + "%";
-$("xpFill").style.width = (DATA.totalXp % 100) + "%";
-$("status").textContent = drowsy ? "DROWSY" : "READY";
-$("levelNote").textContent = `Level ${level}. ${100 - DATA.totalXp % 100} XP to the next level.`;
-$("links").innerHTML = "";
-DATA.links.filter(l => l.url).forEach(l => {
-  const a = document.createElement("a"); a.href = l.url; a.textContent = l.label; a.rel = "me noopener"; $("links").append(a);
-});
-if (DATA.notice) { $("notice").textContent = DATA.notice; $("notice").hidden = false; }
-
-const statsEl = $("stats");
-DATA.stats.forEach((s, i) => {
-  const row = document.createElement("div");
-  row.className = "stat";
-  const known = typeof s.value === "number";
-  const hasDelta = typeof s.delta === "number";
-  const deltaText = !hasDelta ? "" : s.delta === 0 ? "=" : (s.delta > 0 ? "+" : "") + s.delta;
-  row.innerHTML = `<button type="button" id="stat-${i}" aria-expanded="${i === 0}" aria-controls="more-${i}">
-      <span class="name">${s.key}</span>
-      <span class="track"><span class="fill" style="width:${known ? s.value : 0}%"></span></span>
-      <span class="num">${known ? s.value : "??"}</span>
-      <span class="delta ${hasDelta && s.delta > 0 ? "up" : hasDelta && s.delta < 0 ? "down" : ""}">${deltaText}</span>
-    </button>
-    <div class="more" id="more-${i}" ${i === 0 ? "" : "hidden"}><strong>${s.label}: ${s.avg}</strong><p>${s.note}</p></div>`;
-  statsEl.append(row);
-});
-statsEl.addEventListener("click", e => {
-  const btn = e.target.closest("button");
-  if (!btn) return;
-  const open = btn.getAttribute("aria-expanded") === "true";
-  statsEl.querySelectorAll("button").forEach(b => {
-    b.setAttribute("aria-expanded", "false");
-    b.nextElementSibling.hidden = true;
-  });
-  if (!open) { btn.setAttribute("aria-expanded", "true"); btn.nextElementSibling.hidden = false; }
-});
-
-$("log").innerHTML = DATA.log.map(p => `<li class="entry">
-  <b>${p.title}</b><span class="xpgain">+${p.xp} XP</span>
-  <span class="tag">${p.tag} · <time>${p.date}</time></span><span></span>
-  <p>${p.text}</p></li>`).join("");
-
-/* Pixel scene */
-const cv = $("scene"), g = cv.getContext("2d");
-const W = cv.width, H = cv.height;
-const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-function buildBackdrop() {
-  const b = document.createElement("canvas"); b.width = W; b.height = H;
-  const c = b.getContext("2d");
-  const bands = ["#2a2b55", "#433566", "#6c4274", "#a5527a", "#dc6f71", "#f4a261"];
-  const bandH = 15;
-  for (let y = 0; y < 90; y++) {
-    const f = y / bandH, i = Math.min(Math.floor(f), bands.length - 1);
-    for (let x = 0; x < W; x++) {
-      const mix = (f % 1) > .66 && ((x + y) % 2 === 0) ? Math.min(i + 1, bands.length - 1) : i;
-      c.fillStyle = bands[mix]; c.fillRect(x, y, 1, 1);
-    }
-  }
-  c.fillStyle = "#fff4c9";
-  [[22,8],[60,20],[130,6],[182,14],[240,9],[296,22],[98,28]].forEach(([x,y]) => c.fillRect(x, y, 1, 1));
-  /* city hills and houses */
-  const hill = (color, base, amp, freq, phase) => {
-    c.fillStyle = color;
-    for (let x = 0; x < W; x++) {
-      const top = Math.round(base + Math.sin(x * freq + phase) * amp);
-      c.fillRect(x, top, 1, H - top);
-    }
-  };
-  hill("#5b3f73", 72, 9, .018, 1);
-  c.fillStyle = "#3d3163";
-  for (let x = 6; x < W; x += 13) {
-    const top = Math.round(82 + Math.sin(x * .03) * 6), h = 7 + (x * 7 % 9);
-    c.fillRect(x, top - h, 10, h + 12);
-  }
-  c.fillStyle = "#f7c548";
-  for (let x = 9; x < W; x += 13) {
-    const top = Math.round(82 + Math.sin(x * .03) * 6);
-    if (x % 3 !== 0) c.fillRect(x, top - 4, 2, 2);
-  }
-  hill("#2f6b5e", 100, 4, .03, 2);
-  hill("#3f9a6a", 112, 2, .05, 0);
-  /* mound the bird stands on */
-  c.fillStyle = "#6fc26b";
-  for (let y = 0; y < 13; y++) {
-    const half = Math.round(58 * Math.sqrt(1 - (y - 6.5) ** 2 / 45));
-    c.fillRect(88 - half, 112 + y, half * 2, 1);
-  }
-  c.fillStyle = "#4fa45a";
-  for (let x = 40; x < 136; x += 7) c.fillRect(x, 117 + (x % 4), 3, 1);
-  return b;
-}
-const backdrop = buildBackdrop();
-
-/* Optional art files. If images/sprite.png or images/background.png exist, they replace the drawn versions.
-   sprite.png: frames side by side, each one square (e.g. 4 frames of 60x60 = 240x60). background.png: 320x136. */
-let spriteImg = null, bgImg = null;
-function loadArt(src, done) {
-  const img = new Image();
-  img.onload = () => { done(img); if (typeof draw === "function") draw(performance.now()); };
-  img.src = src;
-}
-loadArt("/images/sprite.png", img => { if (img.height > 0 && img.width >= img.height) spriteImg = img; });
-loadArt("/images/background.png", img => { bgImg = img; });
-
 let INK = "#23264a", BODY = "#1fb5a8", SHADE = "#14877f", WING = "#0f6f6c", CREAM = "#fff3d6",
     CORAL = "#e8505b", SUN = "#f7c548", SUN2 = "#d9962b", FOOT = "#f28c38", WHITE = "#ffffff";
 function goShiny() { BODY = "#f59ac0"; SHADE = "#d96a9c"; WING = "#b84f86"; CORAL = "#7a5cd6"; }
@@ -394,257 +254,238 @@ function bird(frame, opts) {
   return out;
 }
 
-const heart = [[1,0],[3,0],[0,1],[1,1],[2,1],[3,1],[4,1],[1,2],[2,2],[3,2],[2,3]];
-let hopUntil = 0, cheers = 0, hearts = [], trick = null, shiny = false;
-const TRICKS = {
-  loop: { ms: 1500, say: "Starlee flew a full loop." },
-  twirl: { ms: 900, say: "Starlee did a twirl." },
-  dance: { ms: 1800, say: "Starlee is dancing to its headphones." }
+</script>
+<script>
+{
+const SITE = window.SITE;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const api = (p, o) => fetch(p, o).then(async r => ({ ok: r.ok, body: await r.json().catch(() => ({})) }));
+let music = null;
+
+/* cover emblem */
+{
+  const c = $("emblem").getContext("2d"), star = ["0000000110000000","0000001111000000","0000001111000000","0000011111100000","1111111111111111","0111111111111110","0011111111111100","0001111111111000","0001111111111000","0011111111111100","0011111001111100","0111100000011110","0111000000001110","1100000000000011"];
+  star.forEach((row,y) => [...row].forEach((v,x) => { if (v==="1") { c.fillStyle = (x+y)%5===0 ? "#d9962b" : "#f7c548"; c.fillRect(x,y+1,1,1); } }));
+}
+
+/* entry */
+$("weekLabel").textContent = SITE.week;
+$("no").textContent = "No. " + SITE.number;
+$("nm").textContent = SITE.name;
+$("kind").textContent = SITE.kind;
+$("types").innerHTML = SITE.types.map(t => `<span>${esc(t)}</span>`).join("");
+$("status").textContent = SITE.status;
+$("status").hidden = !SITE.status;
+$("links").innerHTML = SITE.links.filter(l => l[1]).map(([l,u]) => `<a href="${esc(u)}" rel="me noopener">${esc(l)}</a>`).join("");
+$("summary").textContent = SITE.summary;
+$("sampleNote").textContent = `Stats from the ${SITE.week.replace(/^Week/, "week")}. Songs, notes and cheers are live.`;
+function field() {
+  const s = music?.top?.[0], a = music?.artists?.[0];
+  $("field").innerHTML = `<div>Top song</div><div>${s ? `<strong>${esc(s.title)}</strong> · ${esc(s.artist)}` : "Loading…"}</div><div>Top artist</div><div>${a ? `<strong>${esc(a.name)}</strong>` : (music ? "Not enough plays yet" : "Loading…")}</div>`;
+}
+field();
+function latest() {
+  const items = [];
+  if (SITE.outings[0]) items.push(["outings", SITE.outings[0][1], SITE.outings[0][0]]);
+  if (SITE.writing[0]) items.push(["writing", SITE.writing[0][1], SITE.writing[0][0]]);
+  if (SITE.making[0]) items.push(["making", "", SITE.making[0][0]]);
+  if (music?.nowPlaying) items.unshift(["music", "Now", `Listening to ${music.nowPlaying.title}`]);
+  items.push(["health", SITE.week.replace("Week of ", ""), "Weekly health stats"]);
+  $("latest").innerHTML = items.slice(0, 4).map(([v,d,t]) => `<li><small>${esc(d)}</small><a href="#${v}">${esc(t)}</a></li>`).join("");
+}
+latest();
+
+/* stats */
+function renderStats() {
+  $("stats").innerHTML = SITE.stats.map(s => {
+    const known = typeof s.value === "number";
+    return `<button class="stat" type="button" data-id="${esc(s.id)}" style="--c:${esc(s.color)}" aria-label="${esc(s.name)} ${known ? s.value + " out of 100" : "not tracked yet"}. ${esc(s.tip)}">
+    <span class="code">${esc(s.code)}</span><span class="lbl">${esc(s.name)}</span>
+    <span class="track"><span class="fill" data-v="${known ? s.value : 0}"></span></span>
+    <span class="num">${known ? s.value : "??"}</span><span class="go">›</span>
+    <span class="hov" aria-hidden="true">${esc(s.tip)}</span></button>`;
+  }).join("");
+  if ($("stage").classList.contains("open")) fillBars();
+}
+const fillBars = () => requestAnimationFrame(() => document.querySelectorAll(".fill").forEach(f => f.style.width = f.dataset.v + "%"));
+renderStats();
+
+/* sections */
+const byId = Object.fromEntries(SITE.stats.map(s => [s.id, s]));
+const back = `<button class="back" type="button" data-back>‹ Back to stats</button>`;
+const empty = t => `<p class="empty">${t}</p>`;
+function head(id, lead) { const s = byId[id]; return `${back}<h2 style="--c:${esc(s.color)}"><em>${esc(s.code)}</em>${esc(s.name)}</h2><p class="lead">${lead}</p>`; }
+const photo = (src, c) => `<div class="ph" style="background:${esc(c || "#5d6080")}">${src ? `<img src="${esc(src)}" alt="" loading="lazy">` : ""}</div>`;
+const VIEWS = {
+  week: () => `${back}<h2>The full week</h2><p class="lead">${esc(SITE.summary)}</p>
+    <div class="card"><h3>Scores</h3><table>${SITE.stats.map(s => `<tr><td>${esc(s.name)}</td><td class="n">${typeof s.value === "number" ? s.value : "??"}</td></tr>`).join("")}</table></div>
+    <div class="card"><h3>Health this week</h3><table>${SITE.health.slice(0,4).map(([m,a]) => `<tr><td>${esc(m)}</td><td class="n">${esc(a)}</td></tr>`).join("")}</table></div>`,
+  health: () => head("health", "Raw numbers from my watch, this week against last week. Bad weeks stay up too.") +
+    `<div class="card"><table><tr><th>Measure</th><th class="n">This week</th><th class="n">Last week</th></tr>${SITE.health.map(([m,a,b,d]) => `<tr><td>${esc(m)}</td><td class="n ${d>0?"up":"down"}">${esc(a)}</td><td class="n">${esc(b)}</td></tr>`).join("")}</table></div>`,
+  habits: () => head("habits", "What I'm trying to do every day. A filled square means I did it.") + (SITE.habits.length ?
+    `<div class="card" style="--c:${esc(byId.habits.color)}"><div class="habits"><span></span>${["M","T","W","T","F","S","S"].map(d => `<span class="d">${d}</span>`).join("")}<span class="st">streak</span>
+      ${SITE.habits.map(([h,days,st]) => `<span>${esc(h)}</span>${days.map(x => `<i class="${x?"y":""}"></i>`).join("")}<span class="st">${esc(st)} d</span>`).join("")}</div></div>` : empty("Habits are being picked. Check back soon.")),
+  outings: () => head("outings", "Where I went and who I was with.") + (SITE.outings.length ?
+    `<div class="tl">${SITE.outings.map(([t,d,k,src,p]) => `<article>${photo(src, byId.outings.color)}<div><time>${esc(d)} · ${esc(k)}</time><h3>${esc(t)}</h3><p>${esc(p)}</p></div></article>`).join("")}</div>` : empty("The first outing hasn't been logged yet.")),
+  making: () => head("making", "Photos, videos and things I made.") + (SITE.making.length ?
+    `<div class="gal">${SITE.making.map(([t,src]) => `<figure>${photo(src, byId.making.color)}<figcaption>${esc(t)}</figcaption></figure>`).join("")}</div>` : empty("Nothing posted yet. The first entry is this website.")),
+  writing: () => head("writing", "Things I've noticed and thought through.") + (SITE.writing.length ?
+    `<div class="posts">${SITE.writing.map(([t,d,k,u]) => `<div class="card"><small style="font:13px var(--dot);color:var(--soft)">${esc(d)} · ${esc(k)}</small><br><a href="${esc(u || "https://substack.com/@starleemango")}">${esc(t)}</a></div>`).join("")}</div>`
+    : empty(`No pieces here yet. Longer writing lives on <a href="https://substack.com/@starleemango">Substack</a>.`)),
+  music: () => head("music", "What's been on repeat, live from Spotify.") + musicBody(),
+  guestbook: () => `${back}<h2>Guestbook</h2><p class="lead">Leave a note. Your name is optional. Notes are public.</p>
+    <form class="card" id="noteForm" style="display:grid;gap:8px;position:relative"><label for="nName">Name</label><input id="nName" maxlength="40" autocomplete="name"><label for="nText">Note</label><textarea id="nText" rows="3" maxlength="280" required></textarea>
+    <div class="trap" aria-hidden="true"><label for="nSite">Leave empty</label><input id="nSite" tabindex="-1" autocomplete="off"></div>
+    <button class="btn" type="submit" id="nSend">Post note</button><span id="nMsg" role="status" style="font:13px var(--dot);color:var(--soft)"></span></form>
+    <div class="notes" id="notes"><p class="empty">Loading notes…</p></div>`
 };
+function musicBody() {
+  if (!music) return empty("Loading…");
+  if (!music.connected) return empty("Spotify isn't connected right now.");
+  const now = music.nowPlaying ? `<div class="card"><h3>Now playing</h3><p style="margin:0"><a href="${esc(music.nowPlaying.url)}" style="color:var(--ink)"><b>${esc(music.nowPlaying.title)}</b></a> · ${esc(music.nowPlaying.artist)}</p></div>` : "";
+  const songs = music.top?.length ? `<ol class="songs">${music.top.map((s,i) => `<li><span class="r">${i+1}</span><span><a href="${esc(s.url)}" style="color:var(--ink)">${esc(s.title)}</a><small>${esc(s.artist)}</small></span><span style="font:13px var(--dot)">${esc(s.plays)} ${s.plays === 1 ? "play" : "plays"}</span></li>`).join("")}</ol>` : empty("No plays saved this week yet.");
+  const arts = music.artists?.length ? `<p style="margin:0">${music.artists.map(a => esc(a.name)).join(" · ")}</p>` : empty("Not enough plays yet.");
+  const picks = SITE.picks.length ? `<div class="card"><h3>My picks</h3>${SITE.picks.map(([t,a,w]) => `<p style="margin:0 0 6px"><b>${esc(t)}</b> · ${esc(a)}<br>${esc(w)}</p>`).join("")}</div>` : "";
+  return `${now}<div class="card"><h3>Top songs this week</h3>${songs}</div><div class="card"><h3>Top artists this week</h3>${arts}</div>${picks}`;
+}
+let current = null;
+function show(view) {
+  current = VIEWS[view] ? view : null;
+  const home = $("home"), det = $("detail");
+  if (!current) { det.hidden = true; home.hidden = false; $("rightTitle").textContent = "STATS"; return; }
+  det.innerHTML = `<div class="detail">${VIEWS[view]()}</div>`;
+  home.hidden = true; det.hidden = false;
+  $("rightTitle").textContent = (byId[view]?.name || (view === "week" ? "Full week" : "Guestbook")).toUpperCase();
+  if (view === "guestbook") setupNotes();
+  if (innerWidth <= 860) det.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "start" });
+}
+document.addEventListener("click", e => {
+  const s = e.target.closest(".stat"); if (s) { location.hash = s.dataset.id; return; }
+  if (e.target.closest("[data-back]")) { history.replaceState(null, "", location.pathname); show(null); }
+});
+$("descBtn").addEventListener("click", () => location.hash = "week");
+$("guestBtn").addEventListener("click", () => location.hash = "guestbook");
 
-function trickPose(now) {
-  if (!trick) return { dx: 0, dy: 0, flip: false };
-  const p = (now - trick.start) / TRICKS[trick.name].ms;
-  if (p >= 1) { trick = null; return { dx: 0, dy: 0, flip: false }; }
-  if (trick.name === "loop") {
-    const a = p * Math.PI * 2;
-    return { dx: Math.round(Math.sin(a) * 34), dy: Math.round((Math.cos(a) - 1) * 26), flip: Math.cos(a) < 0 };
+/* opening */
+function open(instant) {
+  const st = $("stage");
+  if (st.classList.contains("open")) return;
+  const finish = () => { st.classList.add("open"); $("sampleNote").hidden = false; fillBars(); try { sessionStorage.setItem("opened","1"); } catch {} };
+  if (instant || still) return finish();
+  st.classList.add("opening"); setTimeout(finish, 750);
+}
+$("cover").addEventListener("click", () => open(false));
+const route = () => { const h = location.hash.slice(1); if (h) open(true); show(h); };
+addEventListener("hashchange", route);
+let seen = false; try { seen = sessionStorage.getItem("opened") === "1"; } catch {}
+if (seen) open(true);
+route();
+
+/* live music */
+api("/api/music").then(r => {
+  music = r.ok ? r.body : { connected: false };
+  if (music.connected && typeof music.weekPlays === "number") {
+    byId.music.value = Math.min(100, Math.round(music.weekPlays / 3));
+    byId.music.tip = `${music.weekPlays} plays saved this week, from Spotify. 300 plays fills the bar.`;
+    renderStats();
   }
-  if (trick.name === "twirl") return { dx: 0, dy: -Math.round(Math.sin(p * Math.PI) * 10), flip: Math.floor(p * 8) % 2 === 1 };
-  const beat = Math.floor(p * 8);
-  return { dx: beat % 2 ? 7 : -7, dy: beat % 2 ? -3 : 0, flip: beat % 2 === 1 };
-}
+  field(); latest();
+  if (current === "music") show("music");
+}).catch(() => { music = { connected: false }; field(); });
 
-function draw(now) {
-  g.imageSmoothingEnabled = false;
-  g.drawImage(bgImg || backdrop, 0, 0, W, H);
-  const pose = trickPose(now);
-  const busy = !!trick;
-  const frame = still ? 0 : Math.floor(now / (busy ? 70 : 170)) % 4;
-  const blink = !still && !busy && now % 3600 < 170;
-  const hopping = now < hopUntil;
-  const hopY = hopping ? -Math.round(Math.sin((hopUntil - now) / 500 * Math.PI) * 12) : 0;
-  const awake = hopping || busy;
-  const ox = 58 + pose.dx, oy = 62 + hopY + pose.dy;
-  g.fillStyle = "rgba(35,38,74,.35)"; g.fillRect(70 + pose.dx, 115, 38, 3);
-  if (spriteImg) {
-    const fh = spriteImg.height, frames = Math.max(1, Math.floor(spriteImg.width / fh));
-    g.save();
-    if (shiny) g.filter = "hue-rotate(150deg) saturate(1.3)";
-    if (pose.flip) { g.translate(ox + S, oy); g.scale(-1, 1); } else g.translate(ox, oy);
-    g.drawImage(spriteImg, (frame % frames) * fh, 0, fh, fh, 0, 0, S, S);
-    g.restore();
-  } else {
-    const px = bird(frame, { blink, drowsy: drowsy && !awake, hop: hopping });
-    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
-      const c = px[y * S + x];
-      if (c) { g.fillStyle = c; g.fillRect(ox + (pose.flip ? S - 1 - x : x), oy + y, 1, 1); }
-    }
-  }
-  if (drowsy && !awake && !still) {
-    const step = Math.floor(now / 500) % 3;
-    g.fillStyle = "#fff4c9";
-    for (let i = 0; i <= step; i++) {
-      const zx = 118 + i * 7, zy = 70 - i * 8;
-      g.fillRect(zx, zy, 4, 1); g.fillRect(zx + 2, zy + 1, 1, 1); g.fillRect(zx + 1, zy + 2, 1, 1); g.fillRect(zx, zy + 3, 4, 1);
-    }
-  }
-  g.fillStyle = "#e8505b";
-  hearts = hearts.filter(h => now - h.t < 1100);
-  hearts.forEach(h => {
-    const age = Math.max(0, (now - h.t) / 1100);
-    const y = Math.round(h.y - age * 26);
-    heart.forEach(([a, b]) => g.fillRect(h.x + a, y + b, 1, 1));
-  });
-}
-function loop(now) { draw(now); requestAnimationFrame(loop); }
-draw(0);
-if (!still) requestAnimationFrame(loop);
-
-const lines = [
-  drowsy ? "Starlee is DROWSY. Bedtime keeps sneaking past midnight." : "Starlee is ready for the week.",
-  `Starlee gained ${DATA.log[0].xp} XP from ${DATA.log[0].title.toLowerCase()}.`
-];
-let li = 0;
-$("dialog").textContent = lines[0];
-if (!still) setInterval(() => { li = (li + 1) % lines.length; $("dialog").textContent = lines[li]; }, 6000);
-
-/* Cheers: every cheer gets a hop. Cheer 5 always gets a trick. After that each cheer has a 1 in 4 chance, and a 1 in 40 chance of a pink shiny bird. */
-function startTrick(now) {
-  const names = Object.keys(TRICKS);
-  const name = cheers === 5 ? "loop" : names[Math.floor(Math.random() * names.length)];
-  trick = { name, start: now };
-  return TRICKS[name].say;
-}
-function cheer() {
-  const now = performance.now();
-  cheers++;
-  for (let i = 0; i < 3; i++) hearts.push({ x: 72 + i * 14, y: 66 + (i % 2) * 8, t: now + i * 90 });
-  let say = cheers === 1 ? "You cheered for Starlee. It perked right up." : `You cheered ${cheers} times.`;
-  if (!shiny && cheers > 5 && Math.random() < 1 / 40) {
-    shiny = true; goShiny();
-    say = "What's this? Starlee turned pink. You found the shiny.";
-  } else if (!trick && !still && (cheers === 5 || (cheers > 5 && Math.random() < .25))) {
-    say = startTrick(now);
-  } else if (!trick) {
-    hopUntil = now + 500;
-  }
-  $("dialog").textContent = say;
-  saveCheers();
-  if (still) draw(now);
-}
-$("cheer").addEventListener("click", cheer);
-cv.addEventListener("click", cheer);
-
-/* Live data from the site's API: notes, cheers and Spotify. */
-async function api(path, options) {
-  const r = await fetch(path, options);
-  let body = {};
-  try { body = await r.json(); } catch {}
-  return { ok: r.ok, status: r.status, body };
-}
-
-/* Cheers are sent in small batches so fast clicking doesn't flood the server. */
-let serverTotal = 0, unsent = 0, cheerTimer = null;
-function showTotal() {
-  const total = serverTotal + unsent;
-  $("cheerTotal").textContent = total === 1 ? "1 cheer so far." : `${total.toLocaleString()} cheers so far.`;
-}
-function saveCheers() {
-  unsent++;
-  showTotal();
-  clearTimeout(cheerTimer);
-  cheerTimer = setTimeout(flushCheers, 1200);
-}
-async function flushCheers() {
-  if (!unsent) return;
-  const count = Math.min(unsent, 20);
-  unsent -= count;
-  try {
-    const r = await api("/api/cheers", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ count }) });
-    if (typeof r.body.total === "number") serverTotal = r.body.total;
-  } catch {}
-  showTotal();
-  if (unsent) cheerTimer = setTimeout(flushCheers, 1200);
-}
-api("/api/cheers").then(r => { if (typeof r.body.total === "number") { serverTotal = r.body.total; showTotal(); } }).catch(() => {});
-
-/* Notes */
-let notes = [];
-function renderNotes(message) {
-  const box = $("notes");
-  box.textContent = "";
-  if (message || !notes.length) {
-    const li = document.createElement("li"); li.className = "empty";
-    li.textContent = message || "No notes yet. Yours can be the first.";
-    box.append(li); return;
-  }
-  notes.forEach(n => {
-    const li = document.createElement("li"); li.className = "note";
-    const b = document.createElement("b"); b.textContent = n.name || "Anonymous";
-    const t = document.createElement("time");
-    const when = new Date(n.at);
-    t.textContent = isNaN(when) ? "" : when.toLocaleDateString(undefined, { month: "short", day: "numeric" });
-    const p = document.createElement("p"); p.textContent = n.text;
-    li.append(b, t, p);
-    box.append(li);
-  });
-}
-api("/api/notes").then(r => {
-  if (r.ok) { notes = r.body.notes || []; renderNotes(); }
-  else renderNotes("Notes can't be loaded right now.");
-}).catch(() => renderNotes("Notes can't be loaded right now."));
-
-/* Same word and link filter as the server, so most bad notes are stopped before sending. */
-const STEMS = ["fuck", "shit", "bitch", "cunt", "nigg", "fagg"];
-const WORDS = ["ass", "asshole", "bastard", "dick", "cock", "pussy", "slut", "whore", "porn", "porno", "nude", "nudes", "penis", "vagina", "boob", "tit", "blowjob", "horny", "rape", "retard", "kys", "fag", "dyke", "tranny", "chink", "spic", "kike", "gook"];
+/* notes */
+const STEMS = ["fuck","shit","bitch","cunt","nigg","fagg"];
+const WORDS = ["ass","asshole","bastard","dick","cock","pussy","slut","whore","porn","porno","nude","nudes","penis","vagina","boob","tit","blowjob","horny","rape","retard","kys","fag","dyke","tranny","chink","spic","kike","gook"];
 const stretch = w => w.split("").map(c => c + "+").join("");
 const BLOCK = new RegExp("\\b(?:" + [...STEMS.map(w => stretch(w) + "\\w*"), ...WORDS.map(w => stretch(w) + "(?:e?s)?")].join("|") + ")\\b");
-const SWAPS = { 0: "o", 1: "i", 3: "e", 4: "a", 5: "s", "@": "a", $: "s", "!": "i" };
-function isBlocked(text) {
-  const plain = text.toLowerCase().replace(/[01345@$!]/g, c => SWAPS[c]);
-  return BLOCK.test(plain) || /https?:|www\.|\.(com|net|org|io|xyz|ru)\b/.test(plain);
+const SWAPS = { 0:"o", 1:"i", 3:"e", 4:"a", 5:"s", "@":"a", $:"s", "!":"i" };
+const blocked = t => { const p = t.toLowerCase().replace(/[01345@$!]/g, c => SWAPS[c]); return BLOCK.test(p) || /https?:|www\.|\.(com|net|org|io|xyz|ru)\b/.test(p); };
+let notes = null;
+function renderNotes() {
+  const box = $("notes"); if (!box) return;
+  if (!notes) { box.innerHTML = `<p class="empty">Notes can't be loaded right now.</p>`; return; }
+  box.innerHTML = notes.length ? notes.map(n => `<p><b>${esc(n.name || "Anonymous")}</b> <small style="font:12px var(--dot);color:var(--soft)">${esc(new Date(n.at).toLocaleDateString(undefined,{month:"short",day:"numeric"}))}</small><br>${esc(n.text)}</p>`).join("") : `<p class="empty">No notes yet. Yours can be the first.</p>`;
 }
-function noteMsg(text) { $("noteMsg").textContent = text; }
-$("noteForm").addEventListener("submit", async e => {
-  e.preventDefault();
-  const name = $("noteName").value.trim(), text = $("noteText").value.trim();
-  if (!text) { noteMsg("Write a note first."); return; }
-  if (isBlocked(name + " " + text)) { noteMsg("This note can't be posted. Please keep it friendly and leave out links."); return; }
-  $("noteSend").disabled = true;
-  try {
-    const r = await api("/api/notes", {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, text, website: $("noteWebsite").value })
-    });
-    if (r.ok) {
-      if (r.body.note) { notes.unshift(r.body.note); renderNotes(); }
-      $("noteText").value = "";
-      noteMsg("Note posted.");
-    } else {
-      noteMsg(r.body.error || "Your note wasn't saved. Try again in a minute.");
-    }
-  } catch {
-    noteMsg("Your note wasn't saved. Check your connection and try again.");
-  }
-  $("noteSend").disabled = false;
-});
-
-/* Music */
-function timeAgo(ms) {
-  const m = Math.round((Date.now() - ms) / 60000);
-  if (m < 60) return m <= 1 ? "just now" : `${m} min ago`;
-  const h = Math.round(m / 60);
-  if (h < 24) return h === 1 ? "1 hour ago" : `${h} hours ago`;
-  const d = Math.round(h / 24);
-  return d === 1 ? "yesterday" : `${d} days ago`;
-}
-function songLink(s) {
-  const a = document.createElement(s.url ? "a" : "span");
-  if (s.url) { a.href = s.url; a.target = "_blank"; a.rel = "noopener"; }
-  a.textContent = s.title;
-  return a;
-}
-function renderMusic(m) {
-  const playing = $("playing"), songs = $("songs"), eq = document.querySelector(".eq");
-  playing.textContent = ""; songs.textContent = "";
-  const empty = text => { const li = document.createElement("li"); li.className = "empty"; li.textContent = text; songs.append(li); };
-  if (!m || !m.connected) {
-    playing.textContent = "Spotify isn't connected yet.";
-    empty("Top songs will show up here once Spotify is connected.");
-    return;
-  }
-  if (m.nowPlaying) {
-    eq.classList.remove("off");
-    playing.append("Now playing: ", songLink(m.nowPlaying), ", " + m.nowPlaying.artist);
-    lines.splice(1, 0, `Starlee is listening to ${m.nowPlaying.title}.`);
-  } else if (m.lastPlayed) {
-    playing.append("Last played: ", songLink(m.lastPlayed), `, ${m.lastPlayed.artist} · ${timeAgo(m.lastPlayed.at)}`);
-  } else {
-    playing.textContent = "Nothing playing right now.";
-  }
-  if (!m.top || !m.top.length) { empty("No plays saved yet. Songs fill in as he listens."); return; }
-  m.top.forEach((s, i) => {
-    const li = document.createElement("li"); li.className = "song";
-    const rank = document.createElement("span"); rank.className = "rank"; rank.textContent = i + 1;
-    const img = document.createElement("img"); img.alt = ""; img.loading = "lazy"; img.width = 40; img.height = 40;
-    if (s.image) img.src = s.image; else img.style.visibility = "hidden";
-    const info = document.createElement("div");
-    const title = document.createElement("span"); title.append(songLink(s));
-    const artist = document.createElement("span"); artist.className = "artist";
-    artist.textContent = `${s.artist} · ${s.plays} ${s.plays === 1 ? "play" : "plays"}`;
-    info.append(title, artist);
-    const move = document.createElement("span");
-    const m2 = s.move === "new" ? ["NEW", "up"] : s.move > 0 ? ["+" + s.move, "up"] : s.move < 0 ? [String(s.move), "down"] : ["=", ""];
-    move.className = "move " + m2[1]; move.textContent = m2[0];
-    li.append(rank, img, info, move);
-    songs.append(li);
+function setupNotes() {
+  api("/api/notes").then(r => { notes = r.ok ? (r.body.notes || []) : null; renderNotes(); }).catch(() => { notes = null; renderNotes(); });
+  $("noteForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const name = $("nName").value.trim(), text = $("nText").value.trim(), msg = t => $("nMsg").textContent = t;
+    if (!text) return msg("Write a note first.");
+    if (blocked(name + " " + text)) return msg("This note can't be posted. Please keep it friendly and leave out links.");
+    $("nSend").disabled = true;
+    try {
+      const r = await api("/api/notes", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name, text, website: $("nSite").value }) });
+      if (r.ok) { if (r.body.note) { notes = [r.body.note, ...(notes || [])]; renderNotes(); } $("nText").value = ""; msg("Note posted."); }
+      else msg(r.body.error || "Your note wasn't saved. Try again in a minute.");
+    } catch { msg("Your note wasn't saved. Check your connection and try again."); }
+    $("nSend").disabled = false;
   });
 }
-api("/api/music").then(r => renderMusic(r.ok ? r.body : null)).catch(() => {
-  $("playing").textContent = "Spotify can't be reached right now.";
-  $("songs").innerHTML = '<li class="empty">Songs can\'t be loaded right now.</li>';
-});
+
+/* cheers */
+let served = 0, unsent = 0, timer = null;
+const cheerLine = () => $("cheerLine").textContent = `${(served + unsent).toLocaleString()} cheers so far. Click the bird to add one.`;
+api("/api/cheers").then(r => { if (typeof r.body.total === "number") served = r.body.total; cheerLine(); }).catch(cheerLine);
+cheerLine();
+async function flush() {
+  if (!unsent) return;
+  const count = Math.min(unsent, 20); unsent -= count;
+  try { const r = await api("/api/cheers", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ count }) }); if (typeof r.body.total === "number") served = r.body.total; } catch {}
+  cheerLine(); if (unsent) timer = setTimeout(flush, 1200);
+}
+
+/* the bird: uses images/sprite.png if present, otherwise draws itself */
+let spriteImg = null;
+{ const im = new Image(); im.onload = () => { if (im.width >= im.height) spriteImg = im; }; im.src = "/images/sprite.png"; }
+const cv = $("sprite"), g = cv.getContext("2d"), W = cv.width, H = cv.height;
+g.imageSmoothingEnabled = false;
+let clicks = 0, hopUntil = 0, trick = null, shiny = false, hearts = [];
+const HEART = [[1,0],[3,0],[0,1],[1,1],[2,1],[3,1],[4,1],[1,2],[2,2],[3,2],[2,3]];
+const drowsy = SITE.status === "DROWSY";
+function pose(now) {
+  if (!trick) return { dx:0, dy:0, flip:false };
+  const p = (now - trick.t) / trick.ms;
+  if (p >= 1) { trick = null; return { dx:0, dy:0, flip:false }; }
+  if (trick.k === "twirl") return { dx:0, dy:-Math.round(Math.sin(p*Math.PI)*10), flip: Math.floor(p*8)%2===1 };
+  if (trick.k === "loop") { const a = p*Math.PI*2; return { dx:Math.round(Math.sin(a)*14), dy:Math.round((Math.cos(a)-1)*14), flip:Math.cos(a)<0 }; }
+  const b = Math.floor(p*8); return { dx: b%2 ? 4 : -4, dy: b%2 ? -3 : 0, flip: b%2===1 };
+}
+function draw(now) {
+  g.clearRect(0,0,W,H);
+  const ps = pose(now), hop = now < hopUntil;
+  const hy = hop ? -Math.round(Math.sin((hopUntil-now)/450*Math.PI)*10) : 0;
+  const frame = still ? 0 : Math.floor(now / (trick ? 70 : 170)) % 4;
+  const ox = 18 + ps.dx, oy = 22 + hy + ps.dy;
+  g.fillStyle = "rgba(35,38,74,.25)"; g.fillRect(30 + ps.dx, 76, 36, 3);
+  if (spriteImg) {
+    const fh = spriteImg.height, frames = Math.max(1, Math.floor(spriteImg.width / fh));
+    g.save(); if (shiny) g.filter = "hue-rotate(150deg) saturate(1.3)";
+    if (ps.flip) { g.translate(ox + S, oy); g.scale(-1, 1); } else g.translate(ox, oy);
+    g.drawImage(spriteImg, (frame % frames) * fh, 0, fh, fh, 0, 0, S, S); g.restore();
+  } else {
+    const px = bird(frame, { blink: !still && !trick && now % 3600 < 170, drowsy: drowsy && !hop && !trick, hop });
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const c = px[y*S+x]; if (c) { g.fillStyle = c; g.fillRect(ox + (ps.flip ? S-1-x : x), oy + y, 1, 1); } }
+  }
+  g.fillStyle = "#e8505b";
+  hearts = hearts.filter(h => now - h.t < 1000);
+  hearts.forEach(h => { const y = Math.round(h.y - Math.max(0, now-h.t)/1000*22); HEART.forEach(([a,b]) => g.fillRect(h.x+a, y+b, 1, 1)); });
+}
+(function loop(t){ draw(t); if (!still) requestAnimationFrame(loop); })(0);
+function cheer() {
+  const now = performance.now(); clicks++; unsent++; cheerLine();
+  clearTimeout(timer); timer = setTimeout(flush, 1200);
+  for (let i = 0; i < 3; i++) hearts.push({ x: 30 + i*14, y: 24 + (i%2)*6, t: now + i*80 });
+  if (!shiny && clicks >= 10 && Math.random() < 0.05) { shiny = true; goShiny(); $("status").hidden = false; $("status").textContent = "SHINY!"; }
+  else if (!trick && (clicks === 5 || (clicks > 5 && Math.random() < .25))) { const k = clicks === 5 ? "twirl" : ["twirl","loop","dance"][Math.floor(Math.random()*3)]; trick = { k, t: now, ms: k === "dance" ? 1600 : 1000 }; }
+  else hopUntil = now + 450;
+  if (still) draw(now);
+}
+$("window").addEventListener("click", cheer);
+$("window").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); cheer(); } });
+}
 </script>
 </body>
 </html>

@@ -35,12 +35,18 @@ export default async function handler(req, res) {
       title: s.title, artist: s.artist, url: s.url, image: s.image, plays: s.plays,
       move: before.has(s.id) ? before.get(s.id) - (i + 1) : "new"
     }));
+    const weekPlays = plays.filter(p => p.at >= now - 7 * DAY);
+    const artistCount = new Map();
+    for (const p of weekPlays) for (const name of String(p.artist).split(", ")) artistCount.set(name, (artistCount.get(name) || 0) + 1);
+    const artists = [...artistCount].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([name, plays]) => ({ name, plays }));
     const recent = plays.length ? plays[plays.length - 1] : null;
     return send(res, 200, {
       connected: true,
       nowPlaying,
       lastPlayed: recent ? { title: recent.title, artist: recent.artist, url: recent.url, at: recent.at } : null,
       top,
+      artists,
+      weekPlays: weekPlays.length,
       trackedSince: plays.length ? plays[0].at : null
     }, "s-maxage=30, stale-while-revalidate=120");
   } catch (e) {
